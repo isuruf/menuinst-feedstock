@@ -9,7 +9,8 @@ source:
   sha256: 66d5be6bd84b1f7629b5318c1364940f03c7a1058981c47d4268f107ac04ff56
 
 build:
-  number: 0
+  number: 1
+  noarch: python   # [unix]
   script_env:
     - SETUPTOOLS_SCM_PRETEND_VERSION={{ version }}
   script:
@@ -36,12 +37,16 @@ requirements:
     - {{ stdlib("c") }}    # [win]
     - {{ compiler('cxx') }}  # [win]
   host:
-    - python
+    - python {{ python_min }}.*    # [unix]
+    - python                       # [win]
     - pip
     - setuptools
     - setuptools_scm
   run:
-    - python
+    - python                       # [unix]
+    - python >={{ python_min }}    # [win]
+    - __linux                      # [linux]
+    - __osx                        # [osx]
 
 test:
   imports:
@@ -56,6 +61,8 @@ test:
     - test -f "${SP_DIR}/menuinst/data/appkit_launcher_x86_64"   # [osx]
     - test -f "${SP_DIR}/menuinst/data/osx_launcher_arm64"       # [osx]
     - test -f "${SP_DIR}/menuinst/data/osx_launcher_x86_64"      # [osx]
+  requires:
+    - python {{ python_min }}.*     # [win]
 
 about:
   home: https://github.com/conda/menuinst/
